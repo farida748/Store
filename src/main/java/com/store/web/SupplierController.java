@@ -1,7 +1,9 @@
 package com.store.web;
 
+import com.store.service.ProductService;
 import com.store.service.SupplierService;
 import com.store.web.dto.CreateSupplierRequest;
+import com.store.web.dto.ProductDto;
 import com.store.web.dto.SupplierDto;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -24,9 +26,11 @@ import java.util.List;
 public class SupplierController {
 
     private final SupplierService service;
+    private final ProductService productService;
 
-    public SupplierController(SupplierService service) {
+    public SupplierController(SupplierService service, ProductService productService) {
         this.service = service;
+        this.productService = productService;
     }
 
     @GetMapping
@@ -37,6 +41,11 @@ public class SupplierController {
     @GetMapping("/{id}")
     public SupplierDto findById(@PathVariable Long id) {
         return service.findById(id);
+    }
+
+    @GetMapping("/{id}/products")
+    public List<ProductDto> findProducts(@PathVariable Long id) {
+        return productService.findBySupplier(id);
     }
 
     @PostMapping

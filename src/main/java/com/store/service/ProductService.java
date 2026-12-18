@@ -2,8 +2,10 @@ package com.store.service;
 
 import com.store.exception.CategoryNotFoundException;
 import com.store.exception.DuplicateNameException;
+import com.store.exception.NotEnoughStockException;
 import com.store.exception.PriceChangeTooBigException;
 import com.store.exception.ProductNotFoundException;
+import com.store.exception.StockLimitException;
 import com.store.exception.SupplierNotFoundException;
 import com.store.model.Category;
 import com.store.model.Product;
@@ -36,6 +38,16 @@ public class ProductService {
 
     public List<ProductDto> findAll() {
         return toDtos(repository.findAll(Sort.by("id")));
+    }
+
+    public List<ProductDto> findByCategory(Long categoryId) {
+        getCategory(categoryId);
+        return toDtos(repository.findByCategoryIdOrderById(categoryId));
+    }
+
+    public List<ProductDto> findBySupplier(Long supplierId) {
+        getSupplier(supplierId);
+        return toDtos(repository.findBySupplierIdOrderById(supplierId));
     }
 
     public ProductDto findById(Long id) {
@@ -73,6 +85,24 @@ public class ProductService {
             throw new ProductNotFoundException(id);
         }
         repository.deleteById(id);
+    }
+
+    public ProductDto sell(Long id, int quantity) {
+        Product product = getProduct(id);
+        if (quantity > product.getStock()) {
+            throw new NotEnoughStockException(quantity, product.getStock());
+        }
+        product.setStock(product.getStock() - quantity);
+        return toDto(repository.save(product));
+    }
+
+    public ProductDto restock(Long id, int quantity) {
+        Product product = getProduct(id);
+        if (product.getStock() > Integer.MAX_VALUE - quantity) {
+            throw new StockLimitException();
+        }
+        product.setStock(product.getStock() + quantity);
+        return toDto(repository.save(product));
     }
 
     // exactly half is allowed, more than half is not.
