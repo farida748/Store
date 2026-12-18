@@ -14,25 +14,24 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class CategoryService {
 
-    private final CategoryRepository repository;
+    private final CategoryRepository categoryRepository;
     private final ProductRepository productRepository;
 
-    public CategoryService(CategoryRepository repository, ProductRepository productRepository) {
-        this.repository = repository;
+    public CategoryService(CategoryRepository categoryRepository, ProductRepository productRepository) {
+        this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
     }
 
     public List<CategoryDto> findAll() {
-        List<CategoryDto> result = new ArrayList<>();
-        for (Category category : repository.findAll(Sort.by("id"))) {
-            result.add(toDto(category));
+        List<CategoryDto> dtos = new ArrayList<>();
+        for (Category category : categoryRepository.findAll(Sort.by("id"))) {
+            dtos.add(toDto(category));
         }
-        return result;
+        return dtos;
     }
 
     public CategoryDto findById(Long id) {
@@ -40,41 +39,40 @@ public class CategoryService {
     }
 
     public CategoryDto create(CreateCategoryRequest request) {
-        if (repository.existsByNameIgnoreCase(request.name())) {
-            throw new DuplicateNameException("category", request.name());
-        }
+        checkNameIsFree(request.name());
         Category category = new Category(request.name());
-        return toDto(repository.save(category));
+        return toDto(categoryRepository.save(category));
     }
 
     public CategoryDto update(Long id, CreateCategoryRequest request) {
         Category category = getCategory(id);
-        if (!category.getName().equalsIgnoreCase(request.name()) && repository.existsByNameIgnoreCase(request.name())) {
-            throw new DuplicateNameException("category", request.name());
+        // saving it with its own name is fine
+        if (!category.getName().equalsIgnoreCase(request.name())) {
+            checkNameIsFree(request.name());
         }
         category.setName(request.name());
-        return toDto(repository.save(category));
+        return toDto(categoryRepository.save(category));
     }
 
     public void delete(Long id) {
-        if (!repository.existsById(id)) {
-            throw new CategoryNotFoundException(id);
-        }
+        Category category = getCategory(id);
         if (productRepository.existsByCategoryId(id)) {
             throw new HasProductsException("category", id);
         }
-        repository.deleteById(id);
+        categoryRepository.delete(category);
+    }
+
+    private void checkNameIsFree(String name) {
+        if (categoryRepository.existsByNameIgnoreCase(name)) {
+            throw new DuplicateNameException("category", name);
+        }
     }
 
     private Category getCategory(Long id) {
-        Optional<Category> category = repository.findById(id);
-        if (category.isEmpty()) {
-            throw new CategoryNotFoundException(id);
-        }
-        return category.get();
+        return categoryRepository.findById(id)
+                .orElseThrow(() -> new CategoryNotFoundException(id));
     }
 
-    // productCount and stockValue are calculated, they are not columns in the table
     private CategoryDto toDto(Category category) {
         List<Product> products = productRepository.findByCategoryIdOrderById(category.getId());
         long stockValue = 0;

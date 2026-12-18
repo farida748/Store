@@ -25,22 +25,22 @@ import java.util.List;
 @RequestMapping("/api/suppliers")
 public class SupplierController {
 
-    private final SupplierService service;
+    private final SupplierService supplierService;
     private final ProductService productService;
 
-    public SupplierController(SupplierService service, ProductService productService) {
-        this.service = service;
+    public SupplierController(SupplierService supplierService, ProductService productService) {
+        this.supplierService = supplierService;
         this.productService = productService;
     }
 
     @GetMapping
     public List<SupplierDto> findAll() {
-        return service.findAll();
+        return supplierService.findAll();
     }
 
     @GetMapping("/{id}")
     public SupplierDto findById(@PathVariable Long id) {
-        return service.findById(id);
+        return supplierService.findById(id);
     }
 
     @GetMapping("/{id}/products")
@@ -50,20 +50,18 @@ public class SupplierController {
 
     @PostMapping
     public ResponseEntity<SupplierDto> create(@Valid @RequestBody CreateSupplierRequest request) {
-        SupplierDto created = service.create(request);
-        return ResponseEntity
-                .created(URI.create("/api/suppliers/" + created.id()))
-                .body(created);
+        SupplierDto created = supplierService.create(request);
+        return ResponseEntity.created(URI.create("/api/suppliers/" + created.id())).body(created);
     }
 
     @PutMapping("/{id}")
     public SupplierDto update(@PathVariable Long id, @Valid @RequestBody CreateSupplierRequest request) {
-        return service.update(id, request);
+        return supplierService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
-        service.delete(id);
+        supplierService.delete(id);
     }
 }

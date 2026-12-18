@@ -25,22 +25,22 @@ import java.util.List;
 @RequestMapping("/api/categories")
 public class CategoryController {
 
-    private final CategoryService service;
+    private final CategoryService categoryService;
     private final ProductService productService;
 
-    public CategoryController(CategoryService service, ProductService productService) {
-        this.service = service;
+    public CategoryController(CategoryService categoryService, ProductService productService) {
+        this.categoryService = categoryService;
         this.productService = productService;
     }
 
     @GetMapping
     public List<CategoryDto> findAll() {
-        return service.findAll();
+        return categoryService.findAll();
     }
 
     @GetMapping("/{id}")
     public CategoryDto findById(@PathVariable Long id) {
-        return service.findById(id);
+        return categoryService.findById(id);
     }
 
     @GetMapping("/{id}/products")
@@ -50,20 +50,18 @@ public class CategoryController {
 
     @PostMapping
     public ResponseEntity<CategoryDto> create(@Valid @RequestBody CreateCategoryRequest request) {
-        CategoryDto created = service.create(request);
-        return ResponseEntity
-                .created(URI.create("/api/categories/" + created.id()))
-                .body(created);
+        CategoryDto created = categoryService.create(request);
+        return ResponseEntity.created(URI.create("/api/categories/" + created.id())).body(created);
     }
 
     @PutMapping("/{id}")
     public CategoryDto update(@PathVariable Long id, @Valid @RequestBody CreateCategoryRequest request) {
-        return service.update(id, request);
+        return categoryService.update(id, request);
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
-        service.delete(id);
+        categoryService.delete(id);
     }
 }

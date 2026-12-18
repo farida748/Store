@@ -24,48 +24,46 @@ import java.util.List;
 @RequestMapping("/api/products")
 public class ProductController {
 
-    private final ProductService service;
+    private final ProductService productService;
 
-    public ProductController(ProductService service) {
-        this.service = service;
+    public ProductController(ProductService productService) {
+        this.productService = productService;
     }
 
     @GetMapping
     public List<ProductDto> findAll() {
-        return service.findAll();
+        return productService.findAll();
     }
 
     @GetMapping("/{id}")
     public ProductDto findById(@PathVariable Long id) {
-        return service.findById(id);
+        return productService.findById(id);
     }
 
     @PostMapping
     public ResponseEntity<ProductDto> create(@Valid @RequestBody CreateProductRequest request) {
-        ProductDto created = service.create(request);
-        return ResponseEntity
-                .created(URI.create("/api/products/" + created.id()))
-                .body(created);
+        ProductDto created = productService.create(request);
+        return ResponseEntity.created(URI.create("/api/products/" + created.id())).body(created);
     }
 
     @PutMapping("/{id}")
     public ProductDto update(@PathVariable Long id, @Valid @RequestBody CreateProductRequest request) {
-        return service.update(id, request);
+        return productService.update(id, request);
     }
 
     @PostMapping("/{id}/sell")
     public ProductDto sell(@PathVariable Long id, @Valid @RequestBody QuantityRequest request) {
-        return service.sell(id, request.quantity());
+        return productService.sell(id, request.quantity());
     }
 
     @PostMapping("/{id}/restock")
     public ProductDto restock(@PathVariable Long id, @Valid @RequestBody QuantityRequest request) {
-        return service.restock(id, request.quantity());
+        return productService.restock(id, request.quantity());
     }
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
-        service.delete(id);
+        productService.delete(id);
     }
 }
