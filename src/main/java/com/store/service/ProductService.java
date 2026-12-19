@@ -63,7 +63,6 @@ public class ProductService {
 
     public ProductDto update(Long id, CreateProductRequest request) {
         Product product = getProduct(id);
-        // saving it with its own name is fine
         if (!product.getName().equalsIgnoreCase(request.name())) {
             checkNameIsFree(request.name());
         }
@@ -100,7 +99,6 @@ public class ProductService {
         return toDto(productRepository.save(product));
     }
 
-    // changing it by exactly half is still ok
     private void checkPriceChange(int oldPrice, int newPrice) {
         if (Math.abs((double) newPrice - oldPrice) > oldPrice / 2.0) {
             throw new PriceChangeTooBigException(oldPrice, newPrice);

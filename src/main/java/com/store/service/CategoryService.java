@@ -46,7 +46,6 @@ public class CategoryService {
 
     public CategoryDto update(Long id, CreateCategoryRequest request) {
         Category category = getCategory(id);
-        // saving it with its own name is fine
         if (!category.getName().equalsIgnoreCase(request.name())) {
             checkNameIsFree(request.name());
         }

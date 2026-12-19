@@ -30,8 +30,8 @@ public class Product {
     @JoinColumn(name = "supplier_id")
     private Supplier supplier;
 
-    protected Product() {
-    }
+    protected  Product() {}
+
 
     public Product(String name, int price, int stock, Category category, Supplier supplier) {
         this.name = name;

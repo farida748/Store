@@ -20,8 +20,7 @@ public class Supplier {
 
     private String city;
 
-    protected Supplier() {
-    }
+    protected Supplier() {}
 
     public Supplier(String name, String phone, String city) {
         this.name = name;
